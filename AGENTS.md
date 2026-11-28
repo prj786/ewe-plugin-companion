@@ -19,10 +19,12 @@ what is particular to the QML.
 **Shaun** (the user-facing name since 2026-10-17; every id stays
 `companion`: the plugin `ewe.companion`, its IPC target, the namespace
 `quickshell:companion`, the package): a notch of the bar's own material
-hanging from the top bar's centre. It is
+hanging from the top bar's centre (from the screen's top edge when there
+is no bar at the top: the bar hidden, or ewe's merged bar at the bottom,
+`Shell.barMerged`, 0.7.1). It is
 out while something runs (an agent at work or waiting, a card, a line to
 say, a question in flight, game mode) and gone otherwise; Super+A or a click
-opens the home panel. Version **0.7.0** (2026-11-21, with ewe-companion 0.3.0, in ewe 0.47), Plugin API 3, bundled with ewe
+opens the home panel. Version **0.7.1** (2026-11-28, in ewe 0.52.1: the notch under the merged bar), Plugin API 3, bundled with ewe
 from 0.29.0-beta (opt-in: `default` and `migrate` false). User-facing
 description and honest limits: `README.md`. 0.3.0 (2026-10-15, P2.9) added
 rows under answers and the `browser` and `safe_unlock` do actions; 0.4.0
