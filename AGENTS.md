@@ -24,7 +24,8 @@ is no bar at the top: the bar hidden, or ewe's merged bar at the bottom,
 `Shell.barMerged`, 0.7.1). It is
 out while something runs (an agent at work or waiting, a card, a line to
 say, a question in flight, game mode) and gone otherwise; Super+A or a click
-opens the home panel. Version **0.7.1** (2026-11-28, in ewe 0.52.1: the notch under the merged bar), Plugin API 3, bundled with ewe
+opens the home panel. Version **0.8.0** (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
+`docs/ASSISTANT.md`; 0.7.1 was 2026-11-28, in ewe 0.52.1: the notch under the merged bar), Plugin API 3, bundled with ewe
 from 0.29.0-beta (opt-in: `default` and `migrate` false). User-facing
 description and honest limits: `README.md`. 0.3.0 (2026-10-15, P2.9) added
 rows under answers and the `browser` and `safe_unlock` do actions; 0.4.0
@@ -43,7 +44,13 @@ pages and release notes (`music` · `note` · `book` · `news`, sent by the
 daemon, PROTOCOL.md "Rows"; the action buttons' `play` and `external`
 glyphs are the island's own, chosen from the action's command in
 `Messages.qml`), draws answers as plain text (a topic's
-"`<url>`" vanished as rich text), and opens ewe Files for "files".
+"`<url>`" vanished as rich text), and opens ewe Files for "files". 0.8.0 (2026-12-12, released in ewe 0.56.0-beta with ewe-companion 0.4.0-beta) is
+the Assistant's island: `state.assistant` into `CompanionState.assistant`,
+its switch in the quick actions, the home section (`sections/Assistant.qml`
+and `AssistantFound.qml`), the `assistant` card (`cards/AssistantCard.qml`,
+counted in `asking`, so the notch drops for it), `assistantAct()` for the
+`assistant` message, the IPC `assistant <act>`, and the indicator's
+*Assistant working* (said only while the notch is out anyway).
 
 ## Files
 
@@ -54,9 +61,10 @@ manifest.json          id ewe.companion · apiVersion 3 · kinds service + overl
 qmldir                 the plugin-local singleton CompanionState
 CompanionState.qml     the one truth the service and the notch share: connected, presence, pending
                        cards, sessions, glance, usage, chat status, game mode, the peek, dropOpen,
-                       messages (the last 40), thinking, streamText (the answer while it streams in);
+                       messages (the last 40), thinking, streamText (the answer while it streams in),
+                       assistant (0.8: `state.assistant`, null from an older daemon);
                        send() and the helpers that build each outbound message (answer, jump, run,
-                       undo, setKey, runProposal, ask, warm)
+                       undo, setKey, runProposal, ask, warm, assistantAct)
 Service.qml            (service) the daemon's socket: reconnect with backoff, start the daemon when
                        nobody answers; onLine() mirrors daemon messages into CompanionState; env (with
                        wayland) and settings out; perform() runs `do` actions (dnd, open, launch, term,
@@ -71,10 +79,19 @@ Indicator.qml          the notch's one line: state dot + word, count, activity o
 cards/PermissionCard.qml   Allow · Deny · Always for … · Answer in terminal, with the command/diff preview
 cards/QuestionCard.qml     AskUserQuestion: single, multi, several questions; Send; Answer in terminal
 cards/NoteCard.qml         something to read, two actions and Later (P3's notifications; debug today)
+cards/AssistantCard.qml    the Assistant wants to act in an app: what, where, exactly what goes out
+                           (label · value, plain text), who will see it (danger in danger ink),
+                           Allow once · Deny · Always allow (private actions only)
 sections/Agents.qml        live sessions, their last steps, files changed; a click jumps to the terminal
+sections/Assistant.qml     the Assistant (0.8): head (Brief now · Check in now · Pause/Resume · the
+                           cog), status line, runs with Stop, brief and check-in, suggestions
+                           (Do it · Dismiss), results, routines, and under the cog the apps it may
+                           read (switches), always-allowed rules (Forget), Forget its history
+sections/AssistantFound.qml  one run's summary and items (today's brief, the latest check-in)
 sections/Glance.qml        a disk past 85 %, waiting updates, a low battery; nothing otherwise
 sections/NowPlaying.qml    the track that plays, with controls (the Music plugin's player pick)
-sections/Actions.qml       quick actions: Do not disturb, game mode, screenshot, Settings, Komble, lock
+sections/Actions.qml       quick actions: the Assistant switch (0.8; not a catalog command: it sends
+                           `assistant`), Do not disturb, game mode, screenshot, Settings, Komble, lock
 sections/Messages.qml      the conversation: answers, Undo, Open buttons, proposed commands (Run /
                            In terminal), their output, and rows (a ListWell of ListRows: a click
                            does the first action, small icon buttons the others; `copy` actions
