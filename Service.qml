@@ -235,14 +235,17 @@ Scope {
             CompanionState.dropOpen = false
             var w = a.watch || null
             var jobs = root.socketPath().replace(/[^/]*$/, "") + "ewe-companion/jobs/"
-            var watched = !!w && [w.log, w.exit, w.pid].every(function (p) {
+            var watched = !!w && [w.log, w.exit, w.pid, w.in].every(function (p) {
                 return typeof p === "string" && p.indexOf(jobs) === 0 && p.indexOf("..") < 0
             })
+            // the folder the daemon resolved (it exists), else home
+            var where = (typeof a.dir === "string" && a.dir.indexOf("/") === 0 && a.dir.indexOf("..") < 0)
+                        ? a.dir : Quickshell.env("HOME")
             Quickshell.execDetached({
-                command: ["kitty", "--hold", "--directory", Quickshell.env("HOME"), "bash", "-c",
+                command: ["kitty", "--hold", "--directory", where, "bash", "-c",
                           watched ? root.termWatched : root.termPlain, "ewe-companion", String(a.command || "")]
-                         .concat(watched ? [w.log, w.exit, w.pid] : []),
-                workingDirectory: Quickshell.env("HOME")
+                         .concat(watched ? [w.log, w.exit, w.pid, w.in] : []),
+                workingDirectory: where
             })
             root.done(id, true, "", watched ? { watched: true } : null)
             break
@@ -295,15 +298,18 @@ Scope {
             root.done(id, false, "The island cannot do " + action + ".")
         }
     }
-    // the terminal's wrappers ($1 the command; watched: $2 the log, $3 the
-    // exit file, $4 the pid file). tests/fake-island.py runs the watched
+    // the terminal's wrappers ($1 the command; watched: $2 the output log,
+    // $3 the exit file, $4 the pid file, $5 the input log: what was typed,
+    // so the daemon takes its echo out, then deletes it). sudo's prompt is
+    // fixed, whatever the language. tests/fake-island.py runs the watched
     // one word for word
     readonly property string termPlain:
         'printf "\\033[2m$ %s\\033[0m\\n" "$1"; bash -c "$1"; s=$?; ' +
         'printf "\\n\\033[2m[exit %s — close this window when you are done]\\033[0m\\n" "$s"'
     readonly property string termWatched:
         'printf "\\033[2m$ %s\\033[0m\\n" "$1"; echo $$ > "$4"; ' +
-        'if command -v script >/dev/null 2>&1; then SHELL=/bin/bash script -qfec "$1" "$2"; else bash -c "$1"; fi; ' +
+        'export SUDO_PROMPT="[sudo] password for %p: "; ' +
+        'if command -v script >/dev/null 2>&1; then SHELL=/bin/bash script -qfec "$1" -O "$2" -I "$5"; else bash -c "$1"; fi; ' +
         's=$?; printf "%s\\n" "$s" > "$3.part" && mv -f "$3.part" "$3"; ' +
         'printf "\\n\\033[2m[exit %s: Shaun saw how it ended; close this window when you are done]\\033[0m\\n" "$s"'
 

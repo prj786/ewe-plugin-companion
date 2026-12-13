@@ -58,8 +58,8 @@ counted in `asking`, so the notch drops for it), `assistantAct()` for the
 quick action, the IPC `advice`, a watched `term` (the `termWatched`
 wrapper: `script -qfec` into the daemon's jobs folder, the pid and the
 exit code; it answers `data: {watched: true}`), the command card's words
-(`payload.command`), suggestions that are commands (**Run…**), and the
-indicator's *Running a command* (your own command keeps the notch out).
+(`payload.command`), suggestions that are commands (**Run…**), the star on an idea the
+Assistant said in its words (`reworded`), and the indicator's *Running a command* (your own command keeps the notch out).
 
 ## Files
 
@@ -244,8 +244,11 @@ The house rules hold (`../ewe-companion/AGENTS.md`); these bite most here:
   (tests point it at fakes), the island runs nothing else.
 - **A watched `term` writes only into the daemon's jobs folder** (next to
   the socket): any other path and the island opens it unwatched. The
-  wrapper is mirrored word for word in ewe-companion's
-  `tests/fake-island.py`: change both together.
+  wrapper (`termWatched`: `$1` the command, `$2` the output log, `$3` the
+  exit file, `$4` the pid file, `$5` the input log, `SUDO_PROMPT` fixed;
+  `script -qfec … -O "$2" -I "$5"`) is mirrored word for word in
+  ewe-companion's `tests/fake-island.py`: change both together. `dir`, a
+  folder the daemon resolved, is where kitty starts.
 - **An idea's row was too narrow for a ListRow** (2026-12-13): long button
   labels elided the titles ("Fast…"). Each idea is its own small block
   (title, why, buttons under them).

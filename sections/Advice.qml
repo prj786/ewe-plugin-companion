@@ -13,7 +13,8 @@ import ".."
 //   Not now      gone until the next check
 //   the eye      "Don't suggest again", kept per idea
 //
-// An idea the Assistant added or said better carries a star. Nothing here
+// An idea the Assistant added, or one of Shaun's it said in its own words
+// (`reworded`), carries a star. Nothing here
 // acts by itself (C1); the section takes no keyboard and runs no timer.
 Column {
     id: adv
@@ -61,8 +62,10 @@ Column {
                     id: mark
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: Theme.iconSm
-                    text: idea.modelData.source === "assistant" ? Theme.icStar : Theme.icChevronRight
-                    color: idea.modelData.source === "assistant" ? Theme.accentText : Theme.textMuted
+                    // the Assistant's own idea, or Shaun's said in its words
+                    readonly property bool its: idea.modelData.source === "assistant" || !!idea.modelData.reworded
+                    text: its ? Theme.icStar : Theme.icChevronRight
+                    color: its ? Theme.accentText : Theme.textMuted
                 }
                 TextBody {
                     id: ttl
