@@ -24,7 +24,7 @@ is no bar at the top: the bar hidden, or ewe's merged bar at the bottom,
 `Shell.barMerged`, 0.7.1). It is
 out while something runs (an agent at work or waiting, a card, a line to
 say, a question in flight, game mode) and gone otherwise; Super+A or a click
-opens the home panel. Version **0.8.0** (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
+opens the home panel. Version **0.9.0** (2026-12-14, in ewe 0.57.0-beta with ewe-companion 0.5.0-beta: "What you can do" setup ideas, watched commands and terminals, the Assistant's command cards); 0.8.0 (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
 `docs/ASSISTANT.md`; 0.7.1 was 2026-11-28, in ewe 0.52.1: the notch under the merged bar), Plugin API 3, bundled with ewe
 from 0.29.0-beta (opt-in: `default` and `migrate` false). User-facing
 description and honest limits: `README.md`. 0.3.0 (2026-10-15, P2.9) added
