@@ -24,7 +24,7 @@ is no bar at the top: the bar hidden, or ewe's merged bar at the bottom,
 `Shell.barMerged`, 0.7.1). It is
 out while something runs (an agent at work or waiting, a card, a line to
 say, a question in flight, game mode) and gone otherwise; Super+A or a click
-opens the home panel. Version **0.8.0** (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
+opens the home panel. Version **0.9.0** (2026-12-14, in ewe 0.57.0-beta with ewe-companion 0.5.0-beta: "What you can do" setup ideas, watched commands and terminals, the Assistant's command cards); 0.8.0 (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
 `docs/ASSISTANT.md`; 0.7.1 was 2026-11-28, in ewe 0.52.1: the notch under the merged bar), Plugin API 3, bundled with ewe
 from 0.29.0-beta (opt-in: `default` and `migrate` false). User-facing
 description and honest limits: `README.md`. 0.3.0 (2026-10-15, P2.9) added
@@ -50,7 +50,16 @@ its switch in the quick actions, the home section (`sections/Assistant.qml`
 and `AssistantFound.qml`), the `assistant` card (`cards/AssistantCard.qml`,
 counted in `asking`, so the notch drops for it), `assistantAct()` for the
 `assistant` message, the IPC `assistant <act>`, and the indicator's
-*Assistant working* (said only while the notch is out anyway).
+*Assistant working* (said only while the notch is out anyway). 0.9 (built
+2026-12-13 on `feat/advisor-terminal`, unreleased, with ewe-companion 0.5):
+`state.advice` and `state.jobs` into `CompanionState.advice` / `.jobs`,
+`adviceAct()` and `jobAct()`, the sections *What you can do*
+(`sections/Advice.qml`) and *Commands* (`sections/Jobs.qml`), the list
+quick action, the IPC `advice`, a watched `term` (the `termWatched`
+wrapper: `script -qfec` into the daemon's jobs folder, the pid and the
+exit code; it answers `data: {watched: true}`), the command card's words
+(`payload.command`), suggestions that are commands (**Run…**), the star on an idea the
+Assistant said in its words (`reworded`), and the indicator's *Running a command* (your own command keeps the notch out).
 
 ## Files
 
@@ -83,6 +92,10 @@ cards/AssistantCard.qml    the Assistant wants to act in an app: what, where, ex
                            (label · value, plain text), who will see it (danger in danger ink),
                            Allow once · Deny · Always allow (private actions only)
 sections/Agents.qml        live sessions, their last steps, files changed; a click jumps to the terminal
+sections/Jobs.qml          (0.9) watched commands: label, state and time (a 1 s clock only while one runs),
+                           Stop or dismiss, the exact command and its last lines (cleaned by the daemon)
+sections/Advice.qml        (0.9) "What you can do": each idea's title, why, its action button, Not now, the
+                           eye (Don't suggest again); Look again
 sections/Assistant.qml     the Assistant (0.8): head (Brief now · Check in now · Pause/Resume · the
                            cog), status line, runs with Stop, brief and check-in, suggestions
                            (Do it · Dismiss), results, routines, and under the cog the apps it may
@@ -229,6 +242,16 @@ The house rules hold (`../ewe-companion/AGENTS.md`); these bite most here:
 - **`do browser` runs only `ewe-browser`, `do safe_unlock` only
   `ewe-safe`** (checked by the binary's name): the daemon names the binary
   (tests point it at fakes), the island runs nothing else.
+- **A watched `term` writes only into the daemon's jobs folder** (next to
+  the socket): any other path and the island opens it unwatched. The
+  wrapper (`termWatched`: `$1` the command, `$2` the output log, `$3` the
+  exit file, `$4` the pid file, `$5` the input log, `SUDO_PROMPT` fixed;
+  `script -qfec … -O "$2" -I "$5"`) is mirrored word for word in
+  ewe-companion's `tests/fake-island.py`: change both together. `dir`, a
+  folder the daemon resolved, is where kitty starts.
+- **An idea's row was too narrow for a ListRow** (2026-12-13): long button
+  labels elided the titles ("Fast…"). Each idea is its own small block
+  (title, why, buttons under them).
 
 - **A Qt `Column` (and `Row`) skips zero-width children.** An empty
   `TextCaption` has width 0, so its slot collapsed and appeared only when a
