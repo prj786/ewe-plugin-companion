@@ -25,7 +25,7 @@ import qs
 // answers a card for you: an answer is a click (C1).
 //
 // IPC: target `ewe.companion`: toggle · open · hide · status · ask <text> ·
-//      assistant on|off|pause|resume|brief|checkin
+//      assistant on|off|pause|resume|brief|checkin · advice (check now)
 Scope {
     id: root
 
@@ -68,6 +68,8 @@ Scope {
         function assistant(act: string): void {
             if (["on", "off", "pause", "resume", "brief", "checkin"].indexOf(act) >= 0) CompanionState.assistantAct(act)
         }
+        // "What you can do": look at this computer's setup now
+        function advice(): void { CompanionState.dropOpen = true; CompanionState.adviceAct("check") }
         function status(): string {
             return JSON.stringify({
                 connected: CompanionState.connected,
@@ -139,6 +141,8 @@ Scope {
             CompanionState.chat = m.chat || {}
             CompanionState.gameMode = !!m.game_mode
             CompanionState.assistant = m.assistant || null
+            CompanionState.advice = m.advice || null
+            CompanionState.jobs = m.jobs || []
             break
         case "peek":
             CompanionState.showPeek(m)
@@ -222,16 +226,25 @@ Scope {
             break
         case "term":
             // a proposed command the user chose to run in a terminal: kitty
-            // shows it, runs it in their shell, and stays open on its result
+            // shows it, runs it in their shell, and stays open on its result.
+            // Watched (0.9): `script` keeps what the terminal shows in the
+            // daemon's private log, and the exit code is written at the end,
+            // so Shaun sees how it ended (a password typed at a prompt is
+            // not shown, so it is not kept). Only into the daemon's own jobs
+            // folder next to its socket.
             CompanionState.dropOpen = false
+            var w = a.watch || null
+            var jobs = root.socketPath().replace(/[^/]*$/, "") + "ewe-companion/jobs/"
+            var watched = !!w && [w.log, w.exit, w.pid].every(function (p) {
+                return typeof p === "string" && p.indexOf(jobs) === 0 && p.indexOf("..") < 0
+            })
             Quickshell.execDetached({
                 command: ["kitty", "--hold", "--directory", Quickshell.env("HOME"), "bash", "-c",
-                          'printf "\\033[2m$ %s\\033[0m\\n" "$1"; bash -c "$1"; s=$?; ' +
-                          'printf "\\n\\033[2m[exit %s — close this window when you are done]\\033[0m\\n" "$s"',
-                          "ewe-companion", String(a.command || "")],
+                          watched ? root.termWatched : root.termPlain, "ewe-companion", String(a.command || "")]
+                         .concat(watched ? [w.log, w.exit, w.pid] : []),
                 workingDirectory: Quickshell.env("HOME")
             })
-            root.done(id, true)
+            root.done(id, true, "", watched ? { watched: true } : null)
             break
         case "screenshot":
             // the drop shuts first, so the shot shows what you were looking at
@@ -282,6 +295,18 @@ Scope {
             root.done(id, false, "The island cannot do " + action + ".")
         }
     }
+    // the terminal's wrappers ($1 the command; watched: $2 the log, $3 the
+    // exit file, $4 the pid file). tests/fake-island.py runs the watched
+    // one word for word
+    readonly property string termPlain:
+        'printf "\\033[2m$ %s\\033[0m\\n" "$1"; bash -c "$1"; s=$?; ' +
+        'printf "\\n\\033[2m[exit %s — close this window when you are done]\\033[0m\\n" "$s"'
+    readonly property string termWatched:
+        'printf "\\033[2m$ %s\\033[0m\\n" "$1"; echo $$ > "$4"; ' +
+        'if command -v script >/dev/null 2>&1; then SHELL=/bin/bash script -qfec "$1" "$2"; else bash -c "$1"; fi; ' +
+        's=$?; printf "%s\\n" "$s" > "$3.part" && mv -f "$3.part" "$3"; ' +
+        'printf "\\n\\033[2m[exit %s: Shaun saw how it ended; close this window when you are done]\\033[0m\\n" "$s"'
+
     // ── apps: the launcher's index, matched like a person names an app ──
     // Its name ("Visual Studio Code"), its id or the id's last part
     // ("org.gnome.Nautilus" → nautilus), its program ("code"), whole words
