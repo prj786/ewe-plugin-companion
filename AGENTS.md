@@ -24,7 +24,7 @@ is no bar at the top: the bar hidden, or ewe's merged bar at the bottom,
 `Shell.barMerged`, 0.7.1). It is
 out while something runs (an agent at work or waiting, a card, a line to
 say, a question in flight, game mode) and gone otherwise; Super+A or a click
-opens the home panel. Version **0.9.0** (2026-12-14, in ewe 0.57.0-beta with ewe-companion 0.5.0-beta: "What you can do" setup ideas, watched commands and terminals, the Assistant's command cards); 0.8.0 (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
+opens the home panel. Version **0.10.0** (2026-12-30, for ewe 0.60: the notch is glass like the dock and the panels, no blur rule of its own); 0.9.0 (2026-12-14, in ewe 0.57.0-beta with ewe-companion 0.5.0-beta: "What you can do" setup ideas, watched commands and terminals, the Assistant's command cards); 0.8.0 (2026-12-12, in ewe 0.56.0-beta: the Assistant, with ewe-companion's
 `docs/ASSISTANT.md`; 0.7.1 was 2026-11-28, in ewe 0.52.1: the notch under the merged bar), Plugin API 3, bundled with ewe
 from 0.29.0-beta (opt-in: `default` and `migrate` false). User-facing
 description and honest limits: `README.md`. 0.3.0 (2026-10-15, P2.9) added
@@ -78,7 +78,7 @@ Service.qml            (service) the daemon's socket: reconnect with backoff, st
                        nobody answers; onLine() mirrors daemon messages into CompanionState; env (with
                        wayland) and settings out; perform() runs `do` actions (dnd, open, launch, term,
                        screenshot, browse, browser, safe_unlock, app); findApp()/startApp() for launching;
-                       the browser's command line (bcli: one process, 25 s at most); the blur rule;
+                       the browser's command line (bcli: one process, 25 s at most);
                        IPC ewe.companion
 Drop.qml               (overlay) one Top-layer window per screen: sizing, the reveal, the input mask,
                        the focus grab, the Shape (ground + rule with fillets), the notch with its
@@ -190,16 +190,20 @@ The house rules hold (`../ewe-companion/AGENTS.md`); these bite most here:
   smooth at any scale. The fill starts one rule-width above the bar's edge,
   for the clip below to cut. The shell's `InvertedCorner` paints nothing (its arc
   runs the long way round): do not reach for it.
-- **Blur** comes from a runtime layer rule for `quickshell:companion`
-  (`Service.applyBlur`), re-added after every `configreloaded`, only when
-  Glass blur is on. It is **xray**: the bar sits on the wallpaper, the
-  notch over windows, so a plain blur let the window under the notch show
-  through the bar's ground and the two never matched. With xray both blur
-  the wallpaper and are one material.
+- **Blur** is the shell's (ewe 0.60: `ewe-bar-blur` covers every
+  `quickshell:` layer); this plugin adds no rule. It blurs what is really
+  behind the notch, windows included, as under the dock. From 0.4 to 0.9 the
+  service added an **xray** rule of its own, which blurs the wallpaper only,
+  so the notch matched the bar whatever window it hung over (owner,
+  2026-10-17); over a white window it then read as a solid dark plate, and
+  the owner wants the one Glass look everywhere (2026-12-30). Closed, the
+  ground is at the bar's opacity; open, it is a panel to read and never goes
+  under `Theme.panelAlpha`'s floor (`ground.alpha` in Drop.qml). On an ewe
+  older than 0.60 the notch is translucent without the blur.
 - **The material is clipped at the bar's edge** (the `Item` round
   `ground`): the fill starts above the edge and the clip, a scissor, cuts it
   on the whole device pixel where the bar's own ground ends. Any
-  half-covered row over the bar gets the whole xray blur under it and shows
+  half-covered row over the bar gets the whole blur under it and shows
   as a seam.
 - **The open notch stops at 60 % of the screen** (`maxOpenH`). The cards,
   sections and messages scroll in `scroller`; the chat line is pinned in
@@ -275,15 +279,15 @@ The house rules hold (`../ewe-companion/AGENTS.md`); these bite most here:
   without the virtual mouse (`tests/island.sh hover`).
 - **The notch looked different from the bar** (owner, 2026-10-17: darker
   in dark mode, worse in light): the plain blur showed the window under the
-  notch. Fixed by the xray rule. Measure it, do not eyeball it: put a
-  light window under the notch (`driver.sh spawn kitty -o
-  background=#f4f4f4`) and compare the bar's pixel with the notch's in the
-  shot. The harness has no `user.lua`, so give the bar its blur by hand
+  notch. It was an xray rule from 0.4 to 0.9; since 0.10 showing it is what
+  the owner asked for (Blur, above), so do not "fix" it back. Look at it over
+  a light window (`driver.sh spawn kitty -o background=#f4f4f4`) beside the
+  dock. The harness has no `user.lua`, so add the shell's blur by hand
   first (`driver.sh hc eval 'hl.layer_rule({ name = "ewe-bar-blur", match
-  = { namespace = "^quickshell:(bar|dock)$" }, blur = true, ignore_alpha =
-  0.05 })'`), or the bar is unblurred and a level off.
+  = { namespace = "^quickshell:.*$" }, blur = true, ignore_alpha =
+  0.05 })'`), or everything is clear glass.
 - **A half-covered row of the notch's fill over the bar draws a seam**
-  with xray (darker in light mode, lighter in dark). Moving the path's top
+  under the blur (darker in light mode, lighter in dark). Moving the path's top
   onto a device pixel changed nothing in the shots; the clip at the bar's
   edge removed it, at the 40 px bar and at the 36 px one (64.8 device px).
   Re-registering a named layer rule without `xray` keeps the old `xray =
