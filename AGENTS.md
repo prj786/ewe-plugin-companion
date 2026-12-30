@@ -32,19 +32,19 @@ rows under answers and the `browser` and `safe_unlock` do actions; 0.4.0
 (2026-10-17) is Shaun and the bar's material (xray blur, the clip); 0.5.0
 (2026-10-18, wave 2) adds row icons for downloads, workspaces, timers and
 Bluetooth devices; 0.5.1 (2026-11-01, the UI revamp) names the apps "ewe +
-Word" (ewe Settings, ewe Safe, ewe Browser) in what the user reads; 0.6.0
+Word" (Settings, Safe, ewe Browser) in what the user reads; 0.6.0
 (2026-11-08, with ewe-companion 0.3) draws an answer as it streams in
 (`hello` `caps: ["partial"]`, `CompanionState.streamText`, one growing
 line under the conversation) and sends `chat.warm` on the first keystroke
 of a question. 0.7.0 (released 2026-11-21 with ewe-companion 0.3.0's knowledge
 2.0, vendored in ewe 0.47.0-beta) adds the `do app`
-action (ewe Player, ewe Files or ewe Viewer started with arguments: songs
+action (Player, Files or Viewer started with arguments: songs
 or a link, `--select=`, `--open-with=`), row icons for songs, notes, wiki
 pages and release notes (`music` · `note` · `book` · `news`, sent by the
 daemon, PROTOCOL.md "Rows"; the action buttons' `play` and `external`
 glyphs are the island's own, chosen from the action's command in
 `Messages.qml`), draws answers as plain text (a topic's
-"`<url>`" vanished as rich text), and opens ewe Files for "files". 0.8.0 (2026-12-12, released in ewe 0.56.0-beta with ewe-companion 0.4.0-beta) is
+"`<url>`" vanished as rich text), and opens Files for "files". 0.8.0 (2026-12-12, released in ewe 0.56.0-beta with ewe-companion 0.4.0-beta) is
 the Assistant's island: `state.assistant` into `CompanionState.assistant`,
 its switch in the quick actions, the home section (`sections/Assistant.qml`
 and `AssistantFound.qml`), the `assistant` card (`cards/AssistantCard.qml`,
